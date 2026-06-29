@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STARS MARKET</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg:#0f1117; --bg2:#181c26; --bg3:#1e2333;
+  --accent:#4da6ff; --accent2:#2196f3;
+  --gold:#f5a623; --green:#4caf50; --red:#f44336;
+  --text:#ffffff; --text2:#8b9ab5;
+  --border:#2a3148; --card:#1a1f30; --card2:#222840;
+}
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; padding-bottom:90px; }
+
+/* ===== SPLASH ===== */
+#splash {
+  position:fixed; inset:0; background:var(--bg);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:9999; transition:opacity 0.5s;
+}
+.splash-logo {
+  width:110px; height:110px; border-radius:28px;
+  background:linear-gradient(135deg,#1a6fd4,#4da6ff);
+  display:flex; align-items:center; justify-content:center;
+  font-size:58px; margin-bottom:22px;
+  box-shadow:0 0 40px rgba(77,166,255,0.4);
+  animation:splashPulse 1.5s ease-in-out infinite;
+}
+@keyframes splashPulse { 0%,100%{box-shadow:0 0 30px rgba(77,166,255,0.3)} 50%{box-shadow:0 0 60px rgba(77,166,255,0.6)} }
+.splash-title { font-size:26px; font-weight:800; letter-spacing:2px; margin-bottom:30px; }
+.splash-dots { display:flex; gap:8px; margin-bottom:10px; }
+.splash-dot { width:8px; height:8px; border-radius:50%; background:var(--accent); opacity:0.3; animation:dotBlink 1.2s ease-in-out infinite; }
+.splash-dot:nth-child(2) { animation-delay:0.2s; }
+.splash-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes dotBlink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+.splash-sub { font-size:13px; color:var(--text2); }
+
+/* ===== HEADER ===== */
+.header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:var(--bg); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; }
+.header-title {
+  font-size:18px; font-weight:800; letter-spacing:1.5px;
+  background:linear-gradient(135deg,#4da6ff,#a78bfa);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  animation:titleShine 3s ease-in-out infinite;
+}
+@keyframes titleShine {
+  0%,100%{background:linear-gradient(135deg,#4da6ff,#a78bfa);-webkit-background-clip:text;}
+  50%{background:linear-gradient(135deg,#a78bfa,#f5a623,#4da6ff);-webkit-background-clip:text;}
+}
+.sound-btn { background:var(--bg3); border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; transition:transform 0.15s; color:white; }
+.sound-btn:active { transform:scale(0.88); }
+
+/* ===== USER CARD ===== */
+.user-card { margin:14px 14px; background:linear-gradient(135deg,#1a3a6b,#2196f3); border-radius:18px; padding:18px 20px; }
+.user-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.user-avatar { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.user-name { font-size:16px; font-weight:700; }
+.user-id { font-size:12px; opacity:0.75; }
+.balance-label { font-size:11px; opacity:0.75; text-transform:uppercase; letter-spacing:1px; margin-bottom:2px; }
+.balance-amount { font-size:28px; font-weight:800; }
+.balance-unit { font-size:14px; opacity:0.8; }
+.topup-btn { margin-top:10px; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:white; padding:7px 18px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+
+/* ===== MENU CARDS ===== */
+.menu-section { padding:0 14px; display:flex; flex-direction:column; gap:10px; }
+.menu-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:background 0.15s,transform 0.1s; color:inherit; }
+.menu-card:active { background:var(--card2); transform:scale(0.98); }
+.menu-card-left { display:flex; align-items:center; gap:13px; }
+.menu-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+.menu-icon.stars { background:linear-gradient(135deg,#f5a623,#e67e22); }
+.menu-icon.premium { background:linear-gradient(135deg,#6c5ce7,#a78bfa); }
+.menu-icon.gift { background:linear-gradient(135deg,#e91e63,#f06292); }
+.menu-title { font-size:15px; font-weight:700; }
+.menu-sub { font-size:12px; color:var(--text2); margin-top:2px; }
+.chevron { color:var(--text2); font-size:18px; }
+
+/* ===== PAGE SYSTEM ===== */
+.page { display:none; }
+.page.active { display:block; }
+
+.page-header { display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg); z-index:10; }
+.back-btn { width:34px; height:34px; background:var(--bg3); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; border:none; color:white; }
+.back-btn:active { transform:scale(0.9); }
+.page-header-avatar { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.page-header-title { font-size:16px; font-weight:700; }
+
+/* ===== FORMS ===== */
+.section { padding:14px 14px 0; }
+.section-label { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.toggle-row { display:flex; gap:8px; margin-bottom:12px; }
+.toggle-btn { flex:1; padding:10px; border-radius:10px; border:1.5px solid var(--border); background:transparent; color:var(--text2); font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.toggle-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(77,166,255,0.08); }
+.username-input { width:100%; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:13px 15px; color:white; font-size:15px; outline:none; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.username-input input { background:none; border:none; outline:none; color:white; font-size:15px; flex:1; }
+.username-input input::placeholder { color:var(--text2); }
+.at-sign { color:var(--text2); font-size:16px; }
+.recent-row { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 15px; display:flex; align-items:center; gap:10px; margin-bottom:14px; cursor:pointer; }
+.recent-row:active { background:var(--card2); }
+.recent-icon { width:30px; height:30px; background:var(--accent2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.recent-info { flex:1; }
+.recent-label { font-size:10px; color:var(--text2); text-transform:uppercase; }
+.recent-name { font-size:13px; color:var(--text); }
+
+/* ===== PACKAGES ===== */
+.packages-section { padding:0 14px; }
+.package-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; cursor:pointer; transition:all 0.15s; }
+.package-card:active { transform:scale(0.97); background:var(--card2); }
+.package-left { display:flex; align-items:center; gap:12px; }
+.pkg-icon { font-size:28px; }
+.pkg-name { font-size:15px; font-weight:700; }
+.pkg-price-som { font-size:12px; color:var(--text2); }
+.pkg-price-main { font-size:18px; font-weight:800; color:var(--accent); }
+.custom-input-btn { width:calc(100% - 28px); margin:4px 14px 14px; background:transparent; border:1.5px dashed var(--border); border-radius:12px; color:var(--text2); font-size:14px; padding:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; }
+
+/* ===== FEATURES ===== */
+.features-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin:0 14px 12px; }
+.feature-item { display:flex; align-items:center; gap:10px; padding:5px 0; font-size:14px; }
+.feat-check { color:var(--green); font-size:18px; }
+
+/* ===== GIFT GRID ===== */
+.gift-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 14px; }
+.gift-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 10px 14px; display:flex; flex-direction:column; align-items:center; cursor:pointer; transition:all 0.15s; }
+.gift-card:active { transform:scale(0.95); background:var(--card2); }
+.gift-emoji { font-size:42px; margin-bottom:10px; }
+.gift-stars { display:flex; align-items:center; gap:4px; font-size:15px; font-weight:700; color:var(--gold); }
+.gift-som { font-size:11px; color:var(--text2); margin-top:3px; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:var(--bg2); border-top:1px solid var(--border); display:flex; padding:8px 0 18px; z-index:100; }
+.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; background:none; border:none; color:var(--text2); font-size:10px; font-weight:600; padding:6px 0; transition:color 0.2s; text-transform:uppercase; letter-spacing:0.5px; }
+.nav-btn.active { color:var(--accent); }
+.nav-btn .nav-icon { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.nav-btn.active .nav-icon { background:rgba(77,166,255,0.15); }
+
+/* ===== TOPUP ===== */
+.topup-amounts { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 14px; margin-bottom:14px; }
+.amount-btn { background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:14px 10px; font-size:16px; font-weight:700; color:var(--text); cursor:pointer; transition:all 0.2s; text-align:center; }
+.amount-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(77,166,255,0.08); }
+.topup-input-box { margin:0 14px 16px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+.topup-input-label { font-size:12px; color:var(--text2); margin-bottom:6px; }
+.topup-amount-display { font-size:32px; font-weight:800; }
+.topup-minmax { font-size:12px; color:var(--text2); margin-top:4px; }
+.continue-btn { margin:0 14px; width:calc(100% - 28px); background:var(--accent); color:white; border:none; border-radius:14px; padding:16px; font-size:16px; font-weight:700; cursor:pointer; }
+.continue-btn:active { opacity:0.85; }
+
+/* ===== PAYMENT ===== */
+.payment-card { margin:16px 14px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; }
+.payment-label { font-size:12px; color:var(--text2); margin-bottom:8px; }
+.card-num-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+.card-number { font-size:20px; font-weight:800; letter-spacing:1px; }
+.copy-btn { background:var(--accent2); color:white; border:none; border-radius:8px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; flex-shrink:0; }
+.pay-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.pay-row-label { font-size:13px; color:var(--text2); }
+.pay-row-value { font-size:16px; font-weight:800; color:var(--accent); }
+.timer-badge { background:#c0392b; color:white; border-radius:6px; padding:3px 10px; font-size:14px; font-weight:700; }
+.auto-note { text-align:center; font-size:13px; color:var(--text2); margin:4px 14px 16px; }
+.check-btn { margin:0 14px 10px; width:calc(100% - 28px); background:transparent; border:1.5px solid var(--accent); color:var(--accent); border-radius:14px; padding:15px; font-size:15px; font-weight:700; cursor:pointer; }
+.cancel-btn { margin:0 14px; width:calc(100% - 28px); background:var(--card); border:none; color:var(--text2); border-radius:14px; padding:15px; font-size:15px; font-weight:600; cursor:pointer; }
+
+/* ===== NFT EMPTY ===== */
+.empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 30px; text-align:center; gap:12px; }
+.empty-icon { font-size:56px; opacity:0.4; }
+.empty-title { font-size:18px; font-weight:700; }
+.empty-sub { font-size:13px; color:var(--text2); line-height:1.5; }
+
+/* ===== HISTORY ===== */
+.history-stats { display:flex; gap:10px; padding:14px; }
+.hstat { flex:1; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 12px; text-align:center; }
+.hstat-num { font-size:22px; font-weight:800; color:var(--accent); }
+.hstat-label { font-size:11px; color:var(--text2); margin-top:2px; }
+.history-list { padding:0 14px; }
+.history-item { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); }
+.history-icon { width:40px; height:40px; background:var(--card2); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.history-info { flex:1; }
+.history-title { font-size:14px; font-weight:700; }
+.history-meta { font-size:12px; color:var(--text2); margin-top:2px; }
+.history-repeat { font-size:11px; color:var(--text2); margin-top:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.history-right { text-align:right; }
+.history-amount { font-size:14px; font-weight:700; white-space:nowrap; }
+.history-status { font-size:12px; margin-top:3px; font-weight:600; }
+.status-ok { color:var(--green); }
+.status-fail { color:var(--red); }
+
+/* ===== PROFILE ===== */
+.profile-hero { display:flex; flex-direction:column; align-items:center; padding:24px 14px 16px; }
+.profile-avatar-wrap { position:relative; margin-bottom:12px; }
+.profile-avatar { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,#1a6fd4,#4da6ff); display:flex; align-items:center; justify-content:center; font-size:38px; border:3px solid var(--accent); }
+.profile-name { font-size:20px; font-weight:800; }
+.profile-username { font-size:14px; color:var(--accent); margin-top:2px; }
+.profile-id { font-size:12px; color:var(--text2); margin-top:2px; }
+
+.profile-menu-card { background:var(--card); border:1px solid var(--border); border-radius:16px; margin:0 14px 12px; overflow:hidden; }
+.profile-menu-item { display:flex; align-items:center; gap:14px; padding:15px 16px; cursor:pointer; transition:background 0.15s; border-bottom:1px solid var(--border); }
+.profile-menu-item:last-child { border-bottom:none; }
+.profile-menu-item:active { background:var(--card2); }
+.pmi-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.pmi-label { font-size:15px; font-weight:600; flex:1; }
+.pmi-value { font-size:13px; color:var(--text2); }
+.pmi-chevron { color:var(--text2); font-size:18px; }
+.toggle-switch { width:44px; height:24px; background:var(--accent2); border-radius:12px; position:relative; cursor:pointer; transition:background 0.3s; }
+.toggle-switch.off { background:var(--bg3); }
+.toggle-switch::after { content:''; position:absolute; width:20px; height:20px; background:white; border-radius:50%; top:2px; left:2px; transition:transform 0.3s; }
+.toggle-switch:not(.off)::after { transform:translateX(20px); }
+
+/* ===== LANGUAGE MODAL ===== */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:500; display:flex; align-items:flex-end; }
+.modal-overlay.hidden { display:none; }
+.modal-sheet { background:var(--bg2); border-radius:20px 20px 0 0; padding:20px 14px 36px; width:100%; }
+.modal-title { font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+.lang-option { display:flex; align-items:center; gap:14px; padding:15px 16px; background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:10px; cursor:pointer; transition:all 0.15s; }
+.lang-option:active { background:var(--card2); }
+.lang-option.selected { border-color:var(--accent); background:rgba(77,166,255,0.08); }
+.lang-flag { font-size:28px; }
+.lang-name { font-size:16px; font-weight:700; flex:1; }
+.lang-check { color:var(--accent); font-size:20px; }
+
+/* ===== RATING PAGE ===== */
+.rating-tabs { display:flex; gap:0; background:var(--card); border:1px solid var(--border); border-radius:12px; margin:14px 14px 0; overflow:hidden; }
+.rating-tab { flex:1; padding:10px; text-align:center; font-size:13px; font-weight:700; color:var(--text2); cursor:pointer; transition:all 0.2s; border:none; background:none; }
+.rating-tab.active { background:var(--accent); color:white; }
+.rating-list { padding:10px 14px; }
+.rating-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.rating-item:last-child { border-bottom:none; }
+.rank-badge { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex-shrink:0; }
+.rank-1 { background:linear-gradient(135deg,#f5a623,#e67e22); color:white; }
+.rank-2 { background:linear-gradient(135deg,#95a5a6,#bdc3c7); color:white; }
+.rank-3 { background:linear-gradient(135deg,#cd7f32,#a0522d); color:white; }
+.rank-other { background:var(--card2); color:var(--text2); }
+.rank-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#1a3a6b,#4da6ff); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.rank-info { flex:1; }
+.rank-name { font-size:14px; font-weight:700; }
+.rank-sub { font-size:12px; color:var(--text2); margin-top:1px; }
+.rank-amount { font-size:14px; font-weight:800; color:var(--accent); }
+.my-rank-card { margin:10px 14px; background:linear-gradient(135deg,rgba(77,166,255,0.15),rgba(167,139,250,0.15)); border:1px solid var(--accent); border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:12px; }
+.my-rank-label { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-bottom:2px; }
+.my-rank-num { font-size:22px; font-weight:800; color:var(--accent); }
+
+/* ===== MISC ===== */
+.section-divider { padding:10px 14px 6px; font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+.ripple { position:relative; overflow:hidden; }
+.ripple-effect { position:absolute; border-radius:50%; background:rgba(255,255,255,0.15); transform:scale(0); animation:ripple-anim 0.5s linear; pointer-events:none; }
+@keyframes ripple-anim { to { transform:scale(4); opacity:0; } }
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH ===== -->
+<div id="splash">
+  <div class="splash-logo">⭐</div>
+  <div class="splash-title">STARS MARKET</div>
+  <div class="splash-dots">
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+  </div>
+  <div class="splash-sub" id="splashText">Yuklanmoqda</div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div id="page-main" class="page">
+  <div class="header">
+    <div class="header-title">⭐ STARS MARKET</div>
+    <button class="sound-btn ripple" id="soundToggle" onclick="toggleSound(this)">🔊</button>
+  </div>
+  <div class="user-card">
+    <div class="user-top">
+      <div class="user-avatar">👤</div>
+      <div>
+        <div class="user-name">DASTURCHI</div>
+        <div class="user-id">ID: 8261076379</div>
+      </div>
+    </div>
+    <div class="balance-label" data-i18n="balance">BALANS</div>
+    <div><span class="balance-amount">0</span> <span class="balance-unit">so'm</span></div>
+    <button class="topup-btn ripple" onclick="showPage('page-topup')" data-i18n="topup">+ To'ldirish</button>
+  </div>
+  <div class="menu-section">
+    <div class="menu-card ripple" onclick="showPage('page-stars')">
+      <div class="menu-card-left"><div class="menu-icon stars">⭐</div><div><div class="menu-title">Stars</div><div class="menu-sub" data-i18n="buy_stars">Telegram Stars sotib olish</div></div></div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="menu-card ripple" onclick="showPage('page-premium')">
+      <div class="menu-card-left"><div class="menu-icon premium">⚡</div><div><div class="menu-title">Premium</div><div class="menu-sub" data-i18n="buy_premium">Telegram Premium faollash</div></div></div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="menu-card ripple" onclick="showPage('page-gift')">
+      <div class="menu-card-left"><div class="menu-icon gift">🎁</div><div><div class="menu-title">Gift</div><div class="menu-sub" data-i18n="buy_gift">Do'stlarga gift xarid</div></div></div>
+      <div class="chevron">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOPUP ===== -->
+<div id="page-topup" class="page">
+  <div class="page-header">
+    <button class="back-btn ripple" onclick="showPage('page-main')">←</button>
+    <div class="page-header-title" data-i18n="topup_title">Balans to'ldirish</div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="section-divider" data-i18n="amount">MIQDOR</div>
+  <div class="topup-amounts">
+    <button class="amount-btn active ripple" onclick="selectAmount(10000,this)">10 000</button>
+    <button class="amount-btn ripple" onclick="selectAmount(25000,this)">25 000</button>
+    <button class="amount-btn ripple" onclick="selectAmount(50000,this)">50 000</button>
+    <button class="amount-btn ripple" onclick="selectAmount(100000,this)">100 000</button>
+  </div>
+  <div class="topup-input-box">
+    <div class="topup-input-label" data-i18n="amount_som">Miqdor (so'm)</div>
+    <div class="topup-amount-display" id="topupDisplay">10000</div>
+    <div class="topup-minmax">Min: 10 000 · Max: 1 000 000</div>
+  </div>
+  <button class="continue-btn ripple" onclick="goToPayment()" data-i18n="continue">Davom etish</button>
+</div>
+
+<!-- ===== PAYMENT ===== -->
+<div id="page-payment" class="page">
+  <div class="page-header">
+    <button class="back-btn ripple" onclick="cancelPayment()">←</button>
+    <div class="page-header-title" data-i18n="topup_title">Balans to'ldirish</div>
+  </div>
+  <div class="payment-card">
+    <div class="payment-label" data-i18n="card_num">Karta raqami</div>
+    <div class="card-num-row">
+      <div class="card-number" id="cardNumberDisplay">5614687307580192</div>
+      <button class="copy-btn ripple" onclick="copyCard()" data-i18n="copy">Nusxa</button>
+    </div>
+    <div class="pay-row">
+      <span class="pay-row-label" data-i18n="must_pay">To'lash kerak</span>
+      <span class="pay-row-value" id="payAmountDisplay">10 000 so'm</span>
+    </div>
+    <div class="pay-row" style="margin-top:8px">
+      <span class="pay-row-label" style="display:flex;align-items:center;gap:6px">🕐 <span data-i18n="deadline">Muddat:</span></span>
+      <span class="timer-badge" id="timerDisplay">05:00</span>
+    </div>
+  </div>
+  <div class="auto-note" data-i18n="auto_confirm">To'lovdan so'ng avtomatik tasdiqlanadi.</div>
+  <button class="check-btn ripple" onclick="checkPayment()" data-i18n="check_pay">To'lovni tekshirish</button>
+  <button class="cancel-btn ripple" onclick="cancelPayment()" data-i18n="cancel">Bekor qilish</button>
+</div>
+
+<!-- ===== STARS ===== -->
+<div id="page-stars" class="page">
+  <div class="page-header">
+    <button class="back-btn ripple" onclick="showPage('page-main')">←</button>
+    <div class="page-header-avatar" style="background:linear-gradient(135deg,#f5a623,#e67e22)">⭐</div>
+    <div class="page-header-title" data-i18n="stars_buy">Stars xarid</div>
+  </div>
+  <div class="section">
+    <div class="section-label" data-i18n="who">1. Kimga?</div>
+    <div class="toggle-row">
+      <button class="toggle-btn ripple" id="stars-me" onclick="starsToggle('me')" data-i18n="myself">O'zim</button>
+      <button class="toggle-btn active ripple" id="stars-other" onclick="starsToggle('other')" data-i18n="other">Boshqaga</button>
+    </div>
+    <div id="stars-username-section">
+      <div class="username-input"><span class="at-sign">@</span><input type="text" placeholder="username"/></div>
+      <div class="recent-row ripple" onclick="playClick()">
+        <div class="recent-icon">☀️</div>
+        <div class="recent-info"><div class="recent-label" data-i18n="recent">So'nggi</div><div class="recent-name">@kamchlik</div></div>
+        <span style="color:var(--text2)">›</span>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider" data-i18n="choose_pkg">2. Paket tanlang</div>
+  <div class="packages-section">
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">⭐</div><div><div class="pkg-name">50 Stars</div><div class="pkg-price-som">9 500 so'm</div></div></div><div class="pkg-price-main">9 500</div></div>
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">🌟</div><div><div class="pkg-name">100 Stars</div><div class="pkg-price-som">19 000 so'm</div></div></div><div class="pkg-price-main">19 000</div></div>
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">💫</div><div><div class="pkg-name">200 Stars</div><div class="pkg-price-som">38 000 so'm</div></div></div><div class="pkg-price-main">38 000</div></div>
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">✨</div><div><div class="pkg-name">500 Stars</div><div class="pkg-price-som">95 000 so'm</div></div></div><div class="pkg-price-main">95 000</div></div>
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">🌠</div><div><div class="pkg-name">1000 Stars</div><div class="pkg-price-som">190 000 so'm</div></div></div><div class="pkg-price-main">190 000</div></div>
+  </div>
+  <button class="custom-input-btn ripple" onclick="playClick()" data-i18n="enter_custom">✏️ O'zingiz kiriting</button>
+</div>
+
+<!-- ===== PREMIUM ===== -->
+<div id="page-premium" class="page">
+  <div class="page-header">
+    <button class="back-btn ripple" onclick="showPage('page-main')">←</button>
+    <div class="page-header-avatar" style="background:linear-gradient(135deg,#6c5ce7,#a78bfa)">⚡</div>
+    <div class="page-header-title" data-i18n="prem_buy">Premium xarid</div>
+  </div>
+  <div class="section">
+    <div class="section-label" data-i18n="who">1. Kimga?</div>
+    <div class="toggle-row">
+      <button class="toggle-btn active ripple" id="prem-me" onclick="premToggle('me')" data-i18n="myself">O'zim</button>
+      <button class="toggle-btn ripple" id="prem-other" onclick="premToggle('other')" data-i18n="other">Boshqaga</button>
+    </div>
+    <div id="prem-username-section" style="display:none">
+      <div class="username-input"><span class="at-sign">@</span><input type="text" placeholder="username"/></div>
+      <div class="recent-row ripple" onclick="playClick()">
+        <div class="recent-icon">☀️</div>
+        <div class="recent-info"><div class="recent-label" data-i18n="recent">So'nggi</div><div class="recent-name">@kamchlik</div></div>
+        <span style="color:var(--text2)">›</span>
+      </div>
+    </div>
+  </div>
+  <div class="features-box">
+    <div class="feature-item"><span class="feat-check">✅</span> <span data-i18n="f1">Reklama yo'q</span></div>
+    <div class="feature-item"><span class="feat-check">✅</span> <span data-i18n="f2">Fayl hajmi kattalashadi</span></div>
+    <div class="feature-item"><span class="feat-check">✅</span> <span data-i18n="f3">Maxsus stikkerlar</span></div>
+    <div class="feature-item"><span class="feat-check">✅</span> <span data-i18n="f4">Premium emoji</span></div>
+  </div>
+  <div class="section-divider" data-i18n="choose_pkg">2. Paket tanlang</div>
+  <div class="packages-section">
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">⚡</div><div><div class="pkg-name">3 oy</div><div class="pkg-price-som">145 000 so'm</div></div></div><div style="text-align:right"><div class="pkg-price-main">145 000</div><div style="font-size:11px;color:var(--text2)">48 333 / oylik</div></div></div>
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">⚡</div><div><div class="pkg-name">6 oy</div><div class="pkg-price-som">195 000 so'm</div></div></div><div style="text-align:right"><div class="pkg-price-main">195 000</div><div style="font-size:11px;color:var(--text2)">32 500 / oylik</div></div></div>
+    <div class="package-card ripple" onclick="playClick()"><div class="package-left"><div class="pkg-icon">⚡</div><div><div class="pkg-name">12 oy</div><div class="pkg-price-som">340 000 so'm</div></div></div><div style="text-align:right"><div class="pkg-price-main">340 000</div><div style="font-size:11px;color:var(--text2)">28 333 / oylik</div></div></div>
+  </div>
+</div>
+
+<!-- ===== GIFT ===== -->
+<div id="page-gift" class="page">
+  <div class="page-header">
+    <button class="back-btn ripple" onclick="showPage('page-main')">←</button>
+    <div class="page-header-avatar" style="background:linear-gradient(135deg,#e91e63,#f06292)">🎁</div>
+    <div class="page-header-title" data-i18n="gift_buy">Gift xarid</div>
+  </div>
+  <div style="height:12px"></div>
+  <div class="gift-grid">
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">💝</div><div class="gift-stars">⭐ 15</div><div class="gift-som">2 850 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">🧸</div><div class="gift-stars">⭐ 15</div><div class="gift-som">2 850 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">🎁</div><div class="gift-stars">⭐ 25</div><div class="gift-som">4 750 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">🌹</div><div class="gift-stars">⭐ 25</div><div class="gift-som">4 750 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">🎂</div><div class="gift-stars">⭐ 50</div><div class="gift-som">9 500 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">💐</div><div class="gift-stars">⭐ 50</div><div class="gift-som">9 500 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">🚀</div><div class="gift-stars">⭐ 50</div><div class="gift-som">9 500 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">🍾</div><div class="gift-stars">⭐ 50</div><div class="gift-som">9 500 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">🏆</div><div class="gift-stars">⭐ 100</div><div class="gift-som">19 000 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">💍</div><div class="gift-stars">⭐ 100</div><div class="gift-som">19 000 so'm</div></div>
+    <div class="gift-card ripple" onclick="playClick()"><div class="gift-emoji">💎</div><div class="gift-stars">⭐ 100</div><div class="gift-som">19 000 so'm</div></div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ===== NFT ===== -->
+<div id="page-nft" class="page">
+  <div style="padding:16px 14px 4px;display:flex;align-items:center;gap:8px">
+    <span style="font-size:22px">💎</span>
+    <div style="font-size:20px;font-weight:800" data-i18n="nft_title">NFT Giftlar</div>
+  </div>
+  <div style="font-size:12px;color:var(--text2);padding:0 14px 12px" data-i18n="nft_sub">Kolleksion (NFT) giftlar — narxi so'mda</div>
+  <div class="empty-state">
+    <div class="empty-icon">💎</div>
+    <div class="empty-title" data-i18n="nft_empty_title">NFT Giftlar mavjud emas</div>
+    <div class="empty-sub" data-i18n="nft_empty_sub">Hozircha NFT giftlar qo'shilmagan.<br>Ular qo'shilganida bu yerda ko'rinadi.</div>
+  </div>
+</div>
+
+<!-- ===== RATING ===== -->
+<div id="page-rating" class="page">
+  <div class="page-header" style="justify-content:space-between">
+    <div style="font-size:20px;font-weight:800" data-i18n="rating_title">🏆 Reyting</div>
+  </div>
+  <div class="my-rank-card">
+    <div style="font-size:28px">👤</div>
+    <div>
+      <div class="my-rank-label" data-i18n="my_rank">Mening o'rnim</div>
+      <div class="my-rank-num" data-i18n="no_rank">—</div>
+    </div>
+    <div style="margin-left:auto;text-align:right">
+      <div style="font-size:11px;color:var(--text2)" data-i18n="spent">Sarflangan</div>
+      <div style="font-size:16px;font-weight:800;color:var(--accent)">0 so'm</div>
+    </div>
+  </div>
+  <div class="rating-tabs">
+    <button class="rating-tab active ripple" id="rtab-day" onclick="switchRatingTab('day')" data-i18n="daily">Kunlik</button>
+    <button class="rating-tab ripple" id="rtab-week" onclick="switchRatingTab('week')" data-i18n="weekly">Haftalik</button>
+    <button class="rating-tab ripple" id="rtab-month" onclick="switchRatingTab('month')" data-i18n="monthly">Oylik</button>
+  </div>
+  <div class="rating-list" id="ratingList"></div>
+</div>
+
+<!-- ===== HISTORY ===== -->
+<div id="page-history" class="page">
+  <div class="page-header" style="justify-content:space-between">
+    <div style="font-size:20px;font-weight:800" data-i18n="history_title">Tarix</div>
+    <div style="font-size:12px;color:var(--text2)">🇺🇿 UZ</div>
+  </div>
+  <div class="history-stats">
+    <div class="hstat"><div class="hstat-num">0</div><div class="hstat-label" data-i18n="orders">Buyurtmalar</div></div>
+    <div class="hstat"><div class="hstat-num">0</div><div class="hstat-label" data-i18n="spent">Sarflangan</div></div>
+  </div>
+  <div class="empty-state" style="padding:20px 30px 60px">
+    <div class="empty-icon">🕐</div>
+    <div class="empty-title" data-i18n="hist_empty_title">Tarix bo'sh</div>
+    <div class="empty-sub" data-i18n="hist_empty_sub">Buyurtmalar qilganingizdan so'ng bu yerda ko'rinadi.</div>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div id="page-profile" class="page">
+  <div class="profile-hero">
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar">👤</div>
+    </div>
+    <div class="profile-name">DASTURCHI</div>
+    <div class="profile-username">@PYTHON_DASTURCH1</div>
+    <div class="profile-id">ID: 8261076379</div>
+  </div>
+
+  <div class="profile-menu-card">
+    <div class="profile-menu-item ripple" onclick="showPage('page-topup')">
+      <div class="pmi-icon" style="background:linear-gradient(135deg,#2196f3,#4da6ff)">💳</div>
+      <div class="pmi-label" data-i18n="balance_menu">Balans</div>
+      <div class="pmi-value">0 so'm</div>
+      <div class="pmi-chevron">›</div>
+    </div>
+    <div class="profile-menu-item ripple" onclick="showPage('page-history')">
+      <div class="pmi-icon" style="background:linear-gradient(135deg,#6c5ce7,#a78bfa)">🕐</div>
+      <div class="pmi-label" data-i18n="orders">Buyurtmalar</div>
+      <div class="pmi-chevron">›</div>
+    </div>
+    <div class="profile-menu-item ripple" onclick="playClick()">
+      <div class="pmi-icon" style="background:linear-gradient(135deg,#e67e22,#f39c12)">🎧</div>
+      <div class="pmi-label" data-i18n="support">Qo'llab-quvvatlash</div>
+      <div class="pmi-chevron">›</div>
+    </div>
+    <div class="profile-menu-item ripple" onclick="playClick()">
+      <div class="pmi-icon" style="background:linear-gradient(135deg,#27ae60,#2ecc71)">📢</div>
+      <div class="pmi-label" data-i18n="news_channel">Yangiliklar kanali</div>
+      <div class="pmi-chevron">›</div>
+    </div>
+    <div class="profile-menu-item ripple" onclick="openLangModal()">
+      <div class="pmi-icon" style="background:linear-gradient(135deg,#8e44ad,#9b59b6)">🌐</div>
+      <div class="pmi-label" data-i18n="language">Til</div>
+      <div class="pmi-value" id="currentLangLabel">🇺🇿 O'zbek</div>
+      <div class="pmi-chevron">›</div>
+    </div>
+    <div class="profile-menu-item ripple" onclick="toggleDarkMode()">
+      <div class="pmi-icon" style="background:linear-gradient(135deg,#2c3e50,#4a6fa5)" id="darkModeIcon">🌙</div>
+      <div class="pmi-label" data-i18n="dark_mode">Tun rejimi</div>
+      <div class="toggle-switch" id="darkModeToggle"></div>
+    </div>
+  </div>
+
+  <div style="font-size:12px;color:var(--text2);text-align:center;margin-top:10px;padding-bottom:10px">STARS MARKET v1.0</div>
+</div>
+
+<!-- ===== LANG MODAL ===== -->
+<div class="modal-overlay hidden" id="langModal" onclick="closeLangModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-title" data-i18n="choose_lang">Til tanlang</div>
+    <div class="lang-option selected ripple" id="lang-uz" onclick="setLang('uz')">
+      <div class="lang-flag">🇺🇿</div>
+      <div class="lang-name">O'zbek</div>
+      <div class="lang-check" id="lc-uz">✓</div>
+    </div>
+    <div class="lang-option ripple" id="lang-ru" onclick="setLang('ru')">
+      <div class="lang-flag">🇷🇺</div>
+      <div class="lang-name">Русский</div>
+      <div class="lang-check" id="lc-ru" style="display:none">✓</div>
+    </div>
+    <div class="lang-option ripple" id="lang-en" onclick="setLang('en')">
+      <div class="lang-flag">🇬🇧</div>
+      <div class="lang-name">English</div>
+      <div class="lang-check" id="lc-en" style="display:none">✓</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<div class="bottom-nav">
+  <button class="nav-btn active ripple" id="nav-main" onclick="navTo('main')"><div class="nav-icon">🏠</div><span data-i18n="nav_main">Asosiy</span></button>
+  <button class="nav-btn ripple" id="nav-nft" onclick="navTo('nft')"><div class="nav-icon">💎</div>NFT</button>
+  <button class="nav-btn ripple" id="nav-rating" onclick="navTo('rating')"><div class="nav-icon">🏆</div><span data-i18n="nav_rating">Reyting</span></button>
+  <button class="nav-btn ripple" id="nav-history" onclick="navTo('history')"><div class="nav-icon">🕐</div><span data-i18n="nav_history">Tarix</span></button>
+  <button class="nav-btn ripple" id="nav-profile" onclick="navTo('profile')"><div class="nav-icon">👤</div><span data-i18n="nav_profile">Profil</span></button>
+</div>
+
+<script>
+// ========== I18N ==========
+const i18n = {
+  uz:{balance:'BALANS',topup:"+ To'ldirish",buy_stars:'Telegram Stars sotib olish',buy_premium:'Telegram Premium faollash',buy_gift:"Do'stlarga gift xarid",topup_title:"Balans to'ldirish",amount:'MIQDOR',amount_som:"Miqdor (so'm)",continue:'Davom etish',card_num:'Karta raqami',copy:'Nusxa',must_pay:"To'lash kerak",deadline:'Muddat:',auto_confirm:"To'lovdan so'ng avtomatik tasdiqlanadi.",check_pay:"To'lovni tekshirish",cancel:'Bekor qilish',stars_buy:'Stars xarid',who:'1. Kimga?',myself:"O'zim",other:'Boshqaga',recent:"So'nggi",choose_pkg:'2. Paket tanlang',enter_custom:"✏️ O'zingiz kiriting",prem_buy:'Premium xarid',f1:"Reklama yo'q",f2:'Fayl hajmi kattalashadi',f3:'Maxsus stikkerlar',f4:'Premium emoji',gift_buy:'Gift xarid',nft_title:'NFT Giftlar',nft_sub:"Kolleksion (NFT) giftlar — narxi so'mda",nft_empty_title:'NFT Giftlar mavjud emas',nft_empty_sub:"Hozircha NFT giftlar qo'shilmagan.\nUlar qo'shilganida bu yerda ko'rinadi.",rating_title:'🏆 Reyting',my_rank:"Mening o'rnim",no_rank:'—',spent:'Sarflangan',daily:'Kunlik',weekly:'Haftalik',monthly:'Oylik',history_title:'Tarix',orders:'Buyurtmalar',hist_empty_title:"Tarix bo'sh",hist_empty_sub:"Buyurtmalar qilganingizdan so'ng bu yerda ko'rinadi.",balance_menu:'Balans',support:"Qo'llab-quvvatlash",news_channel:'Yangiliklar kanali',language:'Til',dark_mode:'Tun rejimi',choose_lang:'Til tanlang',nav_main:'Asosiy',nav_rating:'Reyting',nav_history:'Tarix',nav_profile:'Profil'},
+  ru:{balance:'БАЛАНС',topup:'+ Пополнить',buy_stars:'Купить Telegram Stars',buy_premium:'Активировать Telegram Premium',buy_gift:'Подарки для друзей',topup_title:'Пополнение баланса',amount:'СУММА',amount_som:'Сумма (сум)',continue:'Продолжить',card_num:'Номер карты',copy:'Копировать',must_pay:'К оплате',deadline:'Время:',auto_confirm:'После оплаты подтверждается автоматически.',check_pay:'Проверить оплату',cancel:'Отмена',stars_buy:'Купить Stars',who:'1. Кому?',myself:'Себе',other:'Другому',recent:'Недавние',choose_pkg:'2. Выберите пакет',enter_custom:'✏️ Ввести вручную',prem_buy:'Купить Premium',f1:'Без рекламы',f2:'Увеличенный размер файлов',f3:'Специальные стикеры',f4:'Premium эмодзи',gift_buy:'Купить подарок',nft_title:'NFT Подарки',nft_sub:'Коллекционные (NFT) подарки — цена в сумах',nft_empty_title:'NFT подарков нет',nft_empty_sub:'NFT подарки пока не добавлены.\nОни появятся здесь, когда будут добавлены.',rating_title:'🏆 Рейтинг',my_rank:'Моё место',no_rank:'—',spent:'Потрачено',daily:'День',weekly:'Неделя',monthly:'Месяц',history_title:'История',orders:'Заказы',hist_empty_title:'История пуста',hist_empty_sub:'После заказов они появятся здесь.',balance_menu:'Баланс',support:'Поддержка',news_channel:'Канал новостей',language:'Язык',dark_mode:'Тёмный режим',choose_lang:'Выберите язык',nav_main:'Главная',nav_rating:'Рейтинг',nav_history:'История',nav_profile:'Профиль'},
+  en:{balance:'BALANCE',topup:'+ Top Up',buy_stars:'Buy Telegram Stars',buy_premium:'Activate Telegram Premium',buy_gift:'Gifts for friends',topup_title:'Top Up Balance',amount:'AMOUNT',amount_som:'Amount (sum)',continue:'Continue',card_num:'Card number',copy:'Copy',must_pay:'To pay',deadline:'Deadline:',auto_confirm:'Automatically confirmed after payment.',check_pay:'Check payment',cancel:'Cancel',stars_buy:'Buy Stars',who:'1. For whom?',myself:'Myself',other:'Someone else',recent:'Recent',choose_pkg:'2. Choose package',enter_custom:'✏️ Enter custom',prem_buy:'Buy Premium',f1:'No ads',f2:'Increased file size',f3:'Special stickers',f4:'Premium emoji',gift_buy:'Buy Gift',nft_title:'NFT Gifts',nft_sub:'Collectible (NFT) gifts — price in sum',nft_empty_title:'No NFT Gifts available',nft_empty_sub:'No NFT gifts added yet.\nThey will appear here when added.',rating_title:'🏆 Rating',my_rank:'My rank',no_rank:'—',spent:'Spent',daily:'Daily',weekly:'Weekly',monthly:'Monthly',history_title:'History',orders:'Orders',hist_empty_title:'History is empty',hist_empty_sub:'After you place orders they will appear here.',balance_menu:'Balance',support:'Support',news_channel:'News channel',language:'Language',dark_mode:'Dark mode',choose_lang:'Choose language',nav_main:'Home',nav_rating:'Rating',nav_history:'History',nav_profile:'Profile'}
+};
+let currentLang = 'uz';
+
+function applyLang(lang) {
+  currentLang = lang;
+  const t = i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) {
+      if (el.tagName === 'INPUT') el.placeholder = t[key];
+      else el.textContent = t[key];
+    }
+  });
+  const labels = {uz:'🇺🇿 O\'zbek', ru:'🇷🇺 Русский', en:'🇬🇧 English'};
+  const el = document.getElementById('currentLangLabel');
+  if (el) el.textContent = labels[lang];
+}
+
+function openLangModal() { playClick(); document.getElementById('langModal').classList.remove('hidden'); }
+function closeLangModal(e) { if (e.target === document.getElementById('langModal')) { document.getElementById('langModal').classList.add('hidden'); } }
+
+function setLang(lang) {
+  playClick();
+  ['uz','ru','en'].forEach(l => {
+    document.getElementById('lang-'+l).classList.remove('selected');
+    document.getElementById('lc-'+l).style.display = 'none';
+  });
+  document.getElementById('lang-'+lang).classList.add('selected');
+  document.getElementById('lc-'+lang).style.display = 'block';
+  applyLang(lang);
+  document.getElementById('langModal').classList.add('hidden');
+}
+
+// ========== SOUND ==========
+let soundEnabled = true;
+function playClick() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type='sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime+0.08);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.12);
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.12);
+  } catch(e) {}
+}
+function toggleSound(btn) { soundEnabled=!soundEnabled; btn.textContent=soundEnabled?'🔊':'🔇'; playClick(); }
+
+// ========== DARK MODE ==========
+let darkMode = true;
+function toggleDarkMode() {
+  playClick();
+  darkMode = !darkMode;
+  document.getElementById('darkModeToggle').classList.toggle('off', !darkMode);
+}
+
+// ========== NAVIGATION ==========
+function showPage(pageId) {
+  playClick();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0,0);
+}
+function navTo(tab) {
+  playClick();
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-'+tab).classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const map={main:'page-main',nft:'page-nft',rating:'page-rating',history:'page-history',profile:'page-profile'};
+  document.getElementById(map[tab]).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ========== TOPUP ==========
+let selectedAmount = 10000;
+let timerInterval = null;
+let timerSeconds = 300;
+const BOT_CARD = '5614687307580192';
+
+function selectAmount(amt, btn) {
+  playClick(); selectedAmount = amt;
+  document.querySelectorAll('.amount-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('topupDisplay').textContent = amt.toLocaleString();
+}
+function goToPayment() {
+  playClick();
+  document.getElementById('cardNumberDisplay').textContent = BOT_CARD;
+  document.getElementById('payAmountDisplay').textContent = selectedAmount.toLocaleString() + " so'm";
+  startTimer(); showPage('page-payment');
+}
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerSeconds = 300; updateTimerDisplay();
+  timerInterval = setInterval(()=>{ timerSeconds--; updateTimerDisplay(); if(timerSeconds<=0){clearInterval(timerInterval);showPage('page-topup');} }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+  const s = (timerSeconds%60).toString().padStart(2,'0');
+  const el = document.getElementById('timerDisplay'); if(el) el.textContent = m+':'+s;
+}
+function copyCard() {
+  playClick(); navigator.clipboard.writeText(BOT_CARD).catch(()=>{});
+  const btn = document.querySelector('.copy-btn'); const orig = btn.textContent;
+  btn.textContent = '✓'; setTimeout(()=>{btn.textContent=orig;}, 1500);
+}
+function checkPayment() {
+  playClick(); const btn = document.querySelector('.check-btn'); btn.disabled=true;
+  const orig = btn.textContent; btn.textContent='...';
+  setTimeout(()=>{ btn.textContent=orig; btn.disabled=false; showToast("To'lov hali kelmagan. Iltimos kuting."); }, 2000);
+}
+function cancelPayment() { playClick(); if(timerInterval) clearInterval(timerInterval); showPage('page-topup'); }
+
+// ========== TOGGLES ==========
+function starsToggle(mode) {
+  playClick();
+  const me=document.getElementById('stars-me'), other=document.getElementById('stars-other'), sec=document.getElementById('stars-username-section');
+  if(mode==='me'){me.classList.add('active');other.classList.remove('active');sec.style.display='none';}
+  else{other.classList.add('active');me.classList.remove('active');sec.style.display='block';}
+}
+function premToggle(mode) {
+  playClick();
+  const me=document.getElementById('prem-me'), other=document.getElementById('prem-other'), sec=document.getElementById('prem-username-section');
+  if(mode==='me'){me.classList.add('active');other.classList.remove('active');sec.style.display='none';}
+  else{other.classList.add('active');me.classList.remove('active');sec.style.display='block';}
+}
+
+// ========== RATING ==========
+const ratingData = {
+  day: [
+    {name:'Alibek T.',avatar:'👨',amount:450000},
+    {name:'Malika S.',avatar:'👩',amount:320000},
+    {name:'Jasur K.',avatar:'🧑',amount:285000},
+    {name:'Nodira R.',avatar:'👩',amount:195000},
+    {name:'Sherzod M.',avatar:'👨',amount:145000},
+    {name:'Gulnora A.',avatar:'👩',amount:120000},
+    {name:'Doniyor B.',avatar:'🧑',amount:95000},
+    {name:'Feruza N.',avatar:'👩',amount:85000},
+    {name:'Ulugbek H.',avatar:'👨',amount:76000},
+    {name:'Zulfiya O.',avatar:'👩',amount:65000},
+  ],
+  week: [
+    {name:'Jasur K.',avatar:'🧑',amount:1850000},
+    {name:'Alibek T.',avatar:'👨',amount:1640000},
+    {name:'Nodira R.',avatar:'👩',amount:1200000},
+    {name:'Sherzod M.',avatar:'👨',amount:980000},
+    {name:'Malika S.',avatar:'👩',amount:760000},
+    {name:'Doniyor B.',avatar:'🧑',amount:620000},
+    {name:'Feruza N.',avatar:'👩',amount:540000},
+    {name:'Gulnora A.',avatar:'👩',amount:490000},
+    {name:'Ulugbek H.',avatar:'👨',amount:380000},
+    {name:'Kamol D.',avatar:'🧑',amount:320000},
+  ],
+  month: [
+    {name:'Sherzod M.',avatar:'👨',amount:8500000},
+    {name:'Malika S.',avatar:'👩',amount:7200000},
+    {name:'Alibek T.',avatar:'👨',amount:6100000},
+    {name:'Doniyor B.',avatar:'🧑',amount:5400000},
+    {name:'Nodira R.',avatar:'👩',amount:4800000},
+    {name:'Jasur K.',avatar:'🧑',amount:4200000},
+    {name:'Gulnora A.',avatar:'👩',amount:3600000},
+    {name:'Feruza N.',avatar:'👩',amount:3100000},
+    {name:'Zulfiya O.',avatar:'👩',amount:2700000},
+    {name:'Ulugbek H.',avatar:'👨',amount:2400000},
+  ]
+};
+
+let currentRatingTab = 'day';
+function switchRatingTab(tab) {
+  playClick(); currentRatingTab = tab;
+  document.querySelectorAll('.rating-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('rtab-'+tab).classList.add('active');
+  renderRating(tab);
+}
+function renderRating(tab) {
+  const list = ratingData[tab];
+  const container = document.getElementById('ratingList');
+  const fmt = n => n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(0)+'K' : n;
+  container.innerHTML = list.slice(0,20).map((u,i) => {
+    const rank = i+1;
+    const badgeClass = rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'rank-other';
+    const medal = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank;
+    return `<div class="rating-item">
+      <div class="rank-badge ${badgeClass}">${medal}</div>
+      <div class="rank-avatar">${u.avatar}</div>
+      <div class="rank-info">
+        <div class="rank-name">${u.name}</div>
+        <div class="rank-sub">#${rank} o'rin</div>
+      </div>
+      <div class="rank-amount">${fmt(u.amount)} so'm</div>
+    </div>`;
+  }).join('');
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:9999;white-space:nowrap;max-width:90vw;text-align:center;';
+  t.textContent = msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2500);
+}
+
+// ========== RIPPLE ==========
+document.addEventListener('click', function(e) {
+  const el = e.target.closest('.ripple'); if(!el) return;
+  const rect = el.getBoundingClientRect();
+  const r = document.createElement('span'); r.className='ripple-effect';
+  const size = Math.max(rect.width, rect.height);
+  r.style.width = r.style.height = size+'px';
+  r.style.left = (e.clientX-rect.left-size/2)+'px';
+  r.style.top = (e.clientY-rect.top-size/2)+'px';
+  el.appendChild(r); r.addEventListener('animationend',()=>r.remove());
+});
+
+// ========== SPLASH ==========
+window.addEventListener('load', () => {
+  renderRating('day');
+  starsToggle('other');
+  setTimeout(()=>{
+    const splash = document.getElementById('splash');
+    splash.style.opacity = '0';
+    setTimeout(()=>{ splash.style.display='none'; document.getElementById('page-main').classList.add('active'); }, 500);
+  }, 2200);
+});
+</script>
+</body>
+</html>
